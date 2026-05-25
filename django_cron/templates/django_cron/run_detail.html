@@ -1,0 +1,46 @@
+{% extends 'django_cron/base.html' %}
+{% block title %}Run #{{ log.pk }} — Django Cron{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'django_cron:dashboard' %}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'django_cron:job_detail' log.code %}">{{ log.code }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Run #{{ log.pk }}</li>
+  </ol>
+</nav>
+
+<div class="alert {% if log.is_success %}alert-success{% else %}alert-danger{% endif %} d-flex align-items-center mb-4">
+  <span class="fs-5 me-2">{% if log.is_success %}&#10003;{% else %}&#10007;{% endif %}</span>
+  <span>{% if log.is_success %}Success{% else %}Failed{% endif %}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Start Time</h6>
+        <p class="mb-0">{{ log.start_time }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">End Time</h6>
+        <p class="mb-0">{{ log.end_time }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Duration</h6>
+        <p class="mb-0">{{ duration }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h5>Output</h5>
+<pre class="bg-dark text-light p-3 rounded" style="white-space: pre-wrap; word-break: break-word; min-height: 4rem;">{% if log.message %}{{ log.message }}{% else %}<span class="text-secondary">(no output)</span>{% endif %}</pre>
+{% endblock %}

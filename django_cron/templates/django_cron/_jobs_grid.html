@@ -1,0 +1,41 @@
+<div class="row g-3">
+  {% for job in jobs %}
+  <div class="col-md-4 col-lg-3">
+    <a href="{% url 'django_cron:job_detail' job.code %}" class="text-decoration-none">
+      <div class="card h-100 {% if job.status == 'success' %}border-success{% elif job.status == 'failed' %}border-danger{% else %}border-secondary{% endif %}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-bold text-dark text-truncate" title="{{ job.code }}">{{ job.code }}</span>
+          {% if job.status == 'success' %}
+            <span class="badge bg-success ms-2">&#10003; Success</span>
+          {% elif job.status == 'failed' %}
+            <span class="badge bg-danger ms-2">&#10007; Failed</span>
+          {% else %}
+            <span class="badge bg-secondary ms-2">&#9675; Never ran</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <p class="card-text text-muted small mb-2">{{ job.name }}</p>
+          {% if job.last_run %}
+            <p class="card-text small mb-2">Last run: {{ job.last_run.start_time|timesince }} ago</p>
+          {% else %}
+            <p class="card-text small text-muted mb-2">No runs recorded</p>
+          {% endif %}
+          {% if job.success_rate is not None %}
+            <div class="mb-1 small">Success rate (last 30): {{ job.success_rate }}%</div>
+            <div class="progress mb-2" style="height: 6px;">
+              <div class="progress-bar bg-success" role="progressbar" style="width: {{ job.success_rate }}%"></div>
+            </div>
+          {% endif %}
+          {% if job.avg_duration %}
+            <p class="card-text small text-muted mb-0">Avg duration: {{ job.avg_duration }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col">
+    <div class="alert alert-info">No cron jobs configured. Add <code>CRON_CLASSES</code> to settings.</div>
+  </div>
+  {% endfor %}
+</div>

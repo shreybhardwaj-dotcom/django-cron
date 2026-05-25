@@ -1,0 +1,49 @@
+{% extends 'django_cron/base.html' %}
+{% block title %}Dashboard — Django Cron{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Cron Dashboard</h2>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Total Jobs</h6>
+        <p class="display-6 mb-0">{{ total_jobs }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm border-success">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Today Success</h6>
+        <p class="display-6 mb-0 text-success">{{ today_success }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm border-danger">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Today Failed</h6>
+        <p class="display-6 mb-0 text-danger">{{ today_failed }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Today Success Rate</h6>
+        <p class="display-6 mb-0">{% if today_rate is not None %}{{ today_rate }}%{% else %}&mdash;{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="jobs-grid"
+     hx-get="{% url 'django_cron:jobs_partial' %}"
+     hx-trigger="every 30s"
+     hx-swap="innerHTML">
+  {% include 'django_cron/_jobs_grid.html' %}
+</div>
+{% endblock %}

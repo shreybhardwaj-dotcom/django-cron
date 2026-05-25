@@ -1,25 +1,42 @@
-from django.conf import settings
+import random
 from django.contrib.auth.models import User
-
-from django_common.helper import send_mail
 from django_cron import CronJobBase, Schedule
 
 
 class EmailUsercountCronJob(CronJobBase):
     """
-    Send an email with the user count.
+    Report active user count.
     """
-    RUN_EVERY_MINS = 0 if settings.DEBUG else 360   # 6 hours when not DEBUG
-
-    schedule = Schedule(run_every_mins=RUN_EVERY_MINS)
+    schedule = Schedule(run_every_mins=0)
     code = 'cron.EmailUsercountCronJob'
 
     def do(self):
-        message = 'Active users: %d' % User.objects.count()
-        print(message)
-        send_mail(
-            '[django-cron demo] Active user count',
-            message,
-            'no-reply@django-cron-demo.com',
-            ['test@django-cron-demo.com']
-        )
+        count = User.objects.count()
+        print(f"Active users: {count}")
+        return f"Reported {count} users"
+
+
+class DataCleanupCronJob(CronJobBase):
+    """
+    Simulate a data cleanup task.
+    """
+    schedule = Schedule(run_every_mins=0)
+    code = 'cron.DataCleanupCronJob'
+
+    def do(self):
+        items = random.randint(10, 500)
+        print(f"Scanning {items} records...")
+        print(f"Deleted {random.randint(0, items // 10)} stale entries")
+        return f"Cleanup complete"
+
+
+class FailingCronJob(CronJobBase):
+    """
+    Demonstrates a failing job for dashboard testing.
+    """
+    schedule = Schedule(run_every_mins=0)
+    code = 'cron.FailingCronJob'
+
+    def do(self):
+        print("Starting risky operation...")
+        raise ValueError("Something went wrong during processing")

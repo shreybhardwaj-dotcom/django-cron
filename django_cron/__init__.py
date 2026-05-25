@@ -1,4 +1,6 @@
+import io
 import logging
+from contextlib import redirect_stdout
 from datetime import datetime, timedelta
 import traceback
 import time
@@ -231,7 +233,14 @@ class CronJobManager(object):
             if self.should_run_now(force):
                 if not self.dry_run:
                     logger.debug("Running cron: %s code %s", cron_job_class.__name__, self.cron_job.code)
-                    self.msg = self.cron_job.do()
+                    buf = io.StringIO()
+                    try:
+                        with redirect_stdout(buf):
+                            self.msg = self.cron_job.do()
+                    finally:
+                        captured = buf.getvalue()
+                        if captured:
+                            self.msg = ((self.msg or '') + '\n--- stdout ---\n' + captured).strip()
                     self.make_log(self.msg, success=True)
                     self.cron_job.set_prev_success_cron(self.previously_ran_successful_cron)
                 if not self.silent:
