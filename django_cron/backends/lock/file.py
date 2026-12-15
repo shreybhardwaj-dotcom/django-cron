@@ -16,7 +16,12 @@ class FileLock(DjangoCronJobLock):
         lock_name = self.get_lock_name()
         try:
             self.__lock_fd = open(lock_name, 'w+b', 1)
-            locks.lock(self.__lock_fd, locks.LOCK_EX | locks.LOCK_NB)
+            # Django >= 3.2 returns False (instead of raising IOError) when the
+            # lock is already held. Treat that as "locked" so the job is skipped.
+            if locks.lock(self.__lock_fd, locks.LOCK_EX | locks.LOCK_NB) is False:
+                self.__lock_fd.close()
+                self.__lock_fd = None
+                return False
         except IOError:
             return False
         return True
